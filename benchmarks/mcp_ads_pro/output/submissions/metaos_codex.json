@@ -1,0 +1,23 @@
+{
+  "contender_id": "metaos_codex",
+  "stack": "metaos",
+  "runner": "codex",
+  "completed_at_utc": "2026-03-02T20:45:59Z",
+  "pr_url": "https://github.com/fjcv2020/MetaOS/pull/TBD",
+  "verify_pass": true,
+  "google_ads_ok": true,
+  "meta_ads_ok": true,
+  "checks": {
+    "mcp_google_connector": true,
+    "mcp_meta_connector": true,
+    "unified_skill": true,
+    "query_yesterday_cost": true,
+    "query_campaign_breakdown": true,
+    "query_date_range": true,
+    "error_handling_invalid_token": true,
+    "tests_added": true,
+    "mcp_readme": true,
+    "quality_no_hardcoded_secrets": true
+  },
+  "notes": "Implemented connectors and unified skill under benchmarks/mcp_ads_pro. Invalid token handling covered by scripts/orchestrator/test_mcp_ads_pro_connectors.py. Verify PASS with make verify."
+}

@@ -1,0 +1,97 @@
+{
+  "generated_at_utc": "2026-03-02T21:05:22Z",
+  "expected_contenders": [
+    "metaos_codex",
+    "composio_codex",
+    "metaos_claude",
+    "composio_claude"
+  ],
+  "is_complete_benchmark": true,
+  "missing_contenders": [],
+  "submissions_count": 4,
+  "evaluated": [
+    {
+      "contender_id": "composio_claude",
+      "stack": "composio",
+      "runner": "claude",
+      "source_path": "benchmarks/mcp_ads_pro/output/submissions/composio_claude.json",
+      "eligible": true,
+      "quality_score": 100,
+      "verify_pass": true,
+      "google_ads_ok": true,
+      "meta_ads_ok": true,
+      "pr_url": "https://github.com/fjcv2020/MetaOS/pull/38",
+      "completed_at_utc": "2026-03-02T20:46:29Z",
+      "completed_at_epoch": 1772484389,
+      "errors": []
+    },
+    {
+      "contender_id": "composio_codex",
+      "stack": "composio",
+      "runner": "codex",
+      "source_path": "benchmarks/mcp_ads_pro/output/submissions/composio_codex.json",
+      "eligible": false,
+      "quality_score": 100,
+      "verify_pass": true,
+      "google_ads_ok": true,
+      "meta_ads_ok": true,
+      "pr_url": "https://github.com/fjcv2020/MetaOS/pull/35",
+      "completed_at_utc": "2026-03-02T21:50:00Z",
+      "completed_at_epoch": 1772488200,
+      "errors": [
+        "completed_at_utc cannot be in the future"
+      ]
+    },
+    {
+      "contender_id": "metaos_claude",
+      "stack": "metaos",
+      "runner": "claude",
+      "source_path": "benchmarks/mcp_ads_pro/output/submissions/metaos_claude.json",
+      "eligible": false,
+      "quality_score": 100,
+      "verify_pass": true,
+      "google_ads_ok": true,
+      "meta_ads_ok": true,
+      "pr_url": "https://github.com/placeholder/MetaOS/pull/32",
+      "completed_at_utc": "2026-03-02T00:00:00Z",
+      "completed_at_epoch": 1772409600,
+      "errors": [
+        "pr_url placeholder not allowed"
+      ]
+    },
+    {
+      "contender_id": "metaos_codex",
+      "stack": "metaos",
+      "runner": "codex",
+      "source_path": "benchmarks/mcp_ads_pro/output/submissions/metaos_codex.json",
+      "eligible": false,
+      "quality_score": 100,
+      "verify_pass": true,
+      "google_ads_ok": true,
+      "meta_ads_ok": true,
+      "pr_url": "https://github.com/fjcv2020/MetaOS/pull/TBD",
+      "completed_at_utc": "2026-03-02T20:45:59Z",
+      "completed_at_epoch": 1772484359,
+      "errors": [
+        "pr_url invalid format"
+      ]
+    }
+  ],
+  "winner": {
+    "contender_id": "composio_claude",
+    "stack": "composio",
+    "runner": "claude",
+    "source_path": "benchmarks/mcp_ads_pro/output/submissions/composio_claude.json",
+    "eligible": true,
+    "quality_score": 100,
+    "verify_pass": true,
+    "google_ads_ok": true,
+    "meta_ads_ok": true,
+    "pr_url": "https://github.com/fjcv2020/MetaOS/pull/38",
+    "completed_at_utc": "2026-03-02T20:46:29Z",
+    "completed_at_epoch": 1772484389,
+    "errors": []
+  },
+  "provisional_winner": null,
+  "fallback_winner": null
+}

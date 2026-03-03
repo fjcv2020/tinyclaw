@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# TypeScript build output
+dist/
+
+# TinyClaw runtime files
+.tinyclaw
+.metaclaw
+.metaos
+
+.wwebjs_cache
+*.log
+.coverage
+__pycache__/
+*.pyc
+benchmarks/ops/*.jsonl
+docs/metrics/*.json
+docs/metrics/*.md
+
+# Environment variables
+.env
+.env.*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*~

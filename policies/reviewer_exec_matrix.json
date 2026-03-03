@@ -1,0 +1,91 @@
+{
+  "defaults": {
+    "timeout_seconds": 900,
+    "profile": "project-template"
+  },
+  "profiles": {
+    "project-template": {
+      "settings": {
+        "missing_path_behavior": "skip-neutral",
+        "require_executed_check": true,
+        "timeout_seconds": 900
+      }
+    },
+    "enterprise-strict": {
+      "settings": {
+        "missing_path_behavior": "fail-required",
+        "require_executed_check": true,
+        "timeout_seconds": 1200
+      }
+    }
+  },
+  "verticals": {
+    "V:infra": {
+      "checks": [
+        {
+          "id": "infra-verify",
+          "required": true,
+          "command": "make verify"
+        },
+        {
+          "id": "infra-orchestrator-tests",
+          "required": true,
+          "command": "python3 -m unittest scripts/orchestrator/test_queue_stats.py scripts/orchestrator/test_reset_issue.py"
+        }
+      ]
+    },
+    "V:front": {
+      "checks": [
+        {
+          "id": "front-unit",
+          "required": true,
+          "if_paths_any": [
+            "package.json"
+          ],
+          "command": "npm test -- --runInBand"
+        },
+        {
+          "id": "front-e2e-playwright",
+          "required": true,
+          "if_paths_any": [
+            "playwright.config.ts",
+            "playwright.config.js"
+          ],
+          "command": "npx playwright test"
+        }
+      ]
+    },
+    "V:backend": {
+      "checks": [
+        {
+          "id": "backend-unit",
+          "required": true,
+          "if_paths_any": [
+            "package.json",
+            "pyproject.toml",
+            "requirements.txt"
+          ],
+          "command": "python3 -m pytest"
+        }
+      ]
+    },
+    "V:docs": {
+      "checks": [
+        {
+          "id": "docs-verify",
+          "required": true,
+          "command": "make verify"
+        }
+      ]
+    },
+    "V:agents": {
+      "checks": [
+        {
+          "id": "agents-verify",
+          "required": true,
+          "command": "make verify"
+        }
+      ]
+    }
+  }
+}

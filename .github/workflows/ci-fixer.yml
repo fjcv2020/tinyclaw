@@ -1,0 +1,30 @@
+name: ci-fixer
+
+on:
+  workflow_run:
+    workflows: ["verify", "reviewer-exec"]
+    types: [completed]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  ci-fixer:
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ${{ fromJSON(vars.METAOS_RUNS_ON_JSON || '["ubuntu-latest"]') }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Run CI fixer
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+          CI_FIXER_AUTO_REQUEUE: ${{ vars.CI_FIXER_AUTO_REQUEUE }}
+          CI_FIXER_MAX_ROUNDS: ${{ vars.CI_FIXER_MAX_ROUNDS || '2' }}
+        run: |
+          python3 scripts/orchestrator/ci_fixer.py

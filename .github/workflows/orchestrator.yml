@@ -1,0 +1,126 @@
+name: orchestrator
+
+on:
+  issues:
+    types: [labeled]
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  issue-dispatch:
+    if: github.event_name == 'issues' && github.event.label.name == 'S:ready-for-agent'
+    runs-on: ${{ fromJSON(vars.METAOS_RUNS_ON_JSON || '["ubuntu-latest"]') }}
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Validate policy contracts
+        shell: bash
+        run: |
+          python3 scripts/orchestrator/validate_policies.py
+
+      - name: Resolve issue vertical
+        id: issue_meta
+        shell: bash
+        run: |
+          python3 - <<'PY' > /tmp/issue_meta.txt
+          import json, os
+          path = os.environ["GITHUB_EVENT_PATH"]
+          with open(path, "r", encoding="utf-8") as fh:
+              payload = json.load(fh)
+          labels = [l.get("name", "") for l in payload.get("issue", {}).get("labels", [])]
+          vertical = next((x for x in labels if x.startswith("V:")), "V:infra")
+          print(f"vertical={vertical}")
+          PY
+          cat /tmp/issue_meta.txt >> "$GITHUB_OUTPUT"
+
+      - name: Assign Copilot coding agent (R:low only)
+        id: copilot_assign
+        if: vars.METAOS_USE_COPILOT_AGENT == 'true'
+        continue-on-error: true
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          COPILOT_ASSIGN_ENABLED: "true"
+          COPILOT_MODEL_OVERRIDE: ${{ vars.METAOS_COPILOT_MODEL }}
+        run: |
+          python3 scripts/orchestrator/assign_copilot.py "${{ github.event.issue.number }}"
+
+      - name: Queue and dispatch local worker fallback
+        if: vars.METAOS_USE_COPILOT_AGENT != 'true' || steps.copilot_assign.outcome == 'failure'
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          python3 scripts/orchestrator/poll_queue.py
+          python3 scripts/orchestrator/worker_loop.py --vertical "${{ steps.issue_meta.outputs.vertical }}" --once
+
+  queue-router:
+    if: github.event_name != 'issues'
+    runs-on: ${{ fromJSON(vars.METAOS_RUNS_ON_JSON || '["ubuntu-latest"]') }}
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Queue health check
+        shell: bash
+        env:
+          QUEUE_HEALTH_STALE_LOCK_SECONDS: ${{ vars.QUEUE_HEALTH_STALE_LOCK_SECONDS || '3600' }}
+          QUEUE_HEALTH_MAX_RUNNING_JOBS: ${{ vars.QUEUE_HEALTH_MAX_RUNNING_JOBS || '20' }}
+        run: |
+          python3 scripts/orchestrator/queue_health.py
+
+      - name: Queue ready issues
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          python3 scripts/orchestrator/poll_queue.py
+
+      - name: Upload queue health artifact
+        if: always()
+        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
+        with:
+          name: queue-health-${{ github.run_id }}
+          path: .metaos/jobs/health/latest.json
+          if-no-files-found: warn
+
+  queue-workers:
+    if: github.event_name != 'issues'
+    needs: queue-router
+    runs-on: ${{ fromJSON(vars.METAOS_RUNS_ON_JSON || '["ubuntu-latest"]') }}
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    strategy:
+      fail-fast: false
+      matrix:
+        vertical: ["V:infra", "V:backend", "V:front", "V:agents", "V:docs"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Run one worker iteration
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          METAOS_WORKER_MAX_JOBS: ${{ vars.METAOS_WORKER_MAX_JOBS || '1' }}
+        run: |
+          python3 scripts/orchestrator/worker_loop.py --vertical "${{ matrix.vertical }}" --once --max-jobs "$METAOS_WORKER_MAX_JOBS"

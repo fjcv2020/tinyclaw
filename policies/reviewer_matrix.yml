@@ -1,0 +1,44 @@
+# policies/reviewer_matrix.yml
+# Maps vertical domains and risk levels to specific reviewer implementations
+# These are the agents/tools that will review the Pull Requests automatically
+
+reviewers:
+  V:front:
+    agent: "github-copilot-pr-reviewer"
+    model: "gemini-3.1-pro-preview"
+    tools: ["vitest", "playwright", "eslint"]
+    instructions: "focus on accessibility, component isolation, and css/ui regressions"
+  V:backend:
+    agent: "github-copilot-pr-reviewer"
+    model: "gemini-3.1-pro-preview"
+    tools: ["jest", "postman_contracts"]
+    instructions: "focus on security, db connection leaks, and API contract adherence"
+  V:infra:
+    agent: "github-copilot-pr-reviewer"
+    model: "gemini-3.1-pro-preview"
+    tools: ["terraform plan", "actionlint"]
+    instructions: "focus on IAM permissions, cost of resources, and CI pipeline speed"
+  V:agents:
+    agent: "github-copilot-pr-reviewer"
+    model: "gemini-3.1-pro-preview"
+    tools: ["eval_suite"]
+    instructions: "focus on prompt regressions, hallucination checks, and token cost increases"
+  V:docs:
+    agent: "github-copilot-pr-reviewer"
+    model: "gemini-3.1-pro-preview"
+    tools: ["markdownlint", "link-checker"]
+    instructions: "focus on readability, broken links, and missing context"
+
+risk_thresholds:
+  R:low:
+    require_human: false
+    require_agent: true
+    min_approvals: 0
+  R:med:
+    require_human: false
+    require_agent: true
+    min_approvals: 1 # Either human or Copilot
+  R:high:
+    require_human: true
+    require_agent: true
+    min_approvals: 2 # Both human and Copilot

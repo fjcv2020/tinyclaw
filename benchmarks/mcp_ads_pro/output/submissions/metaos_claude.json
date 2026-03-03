@@ -1,0 +1,23 @@
+{
+  "contender_id": "metaos_claude",
+  "stack": "metaos",
+  "runner": "claude",
+  "completed_at_utc": "2026-03-02T00:00:00Z",
+  "pr_url": "https://github.com/placeholder/MetaOS/pull/32",
+  "verify_pass": true,
+  "google_ads_ok": true,
+  "meta_ads_ok": true,
+  "checks": {
+    "mcp_google_connector": true,
+    "mcp_meta_connector": true,
+    "unified_skill": true,
+    "query_yesterday_cost": true,
+    "query_campaign_breakdown": true,
+    "query_date_range": true,
+    "error_handling_invalid_token": true,
+    "tests_added": true,
+    "mcp_readme": true,
+    "quality_no_hardcoded_secrets": true
+  },
+  "notes": "Google Ads MCP connector: benchmarks/mcp_ads_pro/mcp_google_ads.py (GAQL search stream, v21). Meta Ads MCP connector: benchmarks/mcp_ads_pro/mcp_meta_ads.py (Marketing API v20.0). Unified skill: benchmarks/mcp_ads_pro/unified_skill.py — supports yesterday_cost, campaign_breakdown, date_range. Error handling: InvalidTokenError caught per-connector; unified skill wraps errors into structured result. Tests: 36 unit tests (scripts/orchestrator/test_mcp_ads_pro_connectors.py). README: benchmarks/mcp_ads_pro/README.md. No hardcoded secrets — all credentials from env vars (GOOGLE_ADS_*, META_*)."
+}

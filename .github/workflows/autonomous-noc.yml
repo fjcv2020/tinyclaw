@@ -1,0 +1,59 @@
+name: autonomous-noc
+
+on:
+  schedule:
+    - cron: "0 */2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  checks: read
+
+jobs:
+  autonomous-loop:
+    runs-on: ${{ fromJSON(vars.METAOS_RUNS_ON_JSON || '["ubuntu-latest"]') }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Autonomous NOC cycle
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          SUPERVISOR_QUEUED_STALE_MIN: ${{ vars.SUPERVISOR_QUEUED_STALE_MIN || '20' }}
+          SUPERVISOR_IN_PROGRESS_STALE_MIN: ${{ vars.SUPERVISOR_IN_PROGRESS_STALE_MIN || '35' }}
+          SUPERVISOR_PR_STALE_MIN: ${{ vars.SUPERVISOR_PR_STALE_MIN || '25' }}
+          SUPERVISOR_MAX_RETRIES: ${{ vars.SUPERVISOR_MAX_RETRIES || '2' }}
+          SUPERVISOR_ENGINE_SEQUENCE: ${{ vars.SUPERVISOR_ENGINE_SEQUENCE || 'codex,claude,copilot' }}
+          SUPERVISOR_FALLBACK_ASSIGNEE: ${{ vars.SUPERVISOR_FALLBACK_ASSIGNEE }}
+          SLO_CHECK_CREATE_ISSUE: true
+          AUTONOC_DRY_RUN: ${{ vars.AUTONOC_DRY_RUN || 'false' }}
+        run: |
+          EXTRA_FLAGS=""
+          if [ "${AUTONOC_DRY_RUN}" = "true" ]; then
+            EXTRA_FLAGS="${EXTRA_FLAGS} --planner-dry-run --worker-dry-run"
+          fi
+          python3 scripts/orchestrator/autonomous_noc.py \
+            --repo "${{ github.repository }}" \
+            --max-issues "${{ vars.PLANNER_MAX_ISSUES || '50' }}" \
+            --per-vertical-cap "${{ vars.PLANNER_PER_VERTICAL_CAP || '12' }}" \
+            --worker-max-jobs "${{ vars.WORKER_MAX_JOBS || '1' }}" \
+            --allow-failures \
+            ${EXTRA_FLAGS}
+
+      - name: Upload autonomous artifacts
+        if: always()
+        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
+        with:
+          name: autonomous-noc-${{ github.run_id }}
+          path: |
+            .metaos/planner/**
+            .metaos/jobs/health/latest.json
+            docs/metrics/autonomous_campaign_*.md
+            docs/metrics/evals_latest.json
+            docs/metrics/cost_estimate_*.json
+            benchmarks/ops/supervisor_log.jsonl
+          if-no-files-found: warn

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://metaclawos.local/schemas/task_card_v2.json",
+  "title": "TaskCardV2",
+  "type": "object",
+  "required": [
+    "objective",
+    "vertical",
+    "risk",
+    "execution_lane",
+    "scope",
+    "no_touch",
+    "acceptance_criteria",
+    "test_commands",
+    "definition_of_done",
+    "verify_profile"
+  ],
+  "properties": {
+    "objective": { "type": "string", "minLength": 8 },
+    "vertical": { "type": "string", "enum": ["V:front", "V:backend", "V:agents", "V:infra", "V:docs"] },
+    "risk": { "type": "string", "enum": ["R:low", "R:med", "R:high"] },
+    "execution_lane": { "type": "string", "enum": ["metaos", "tinyclaw", "dual", "canary"] },
+    "verify_profile": { "type": "string", "enum": ["fast", "standard", "strict"] },
+    "scope": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "no_touch": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "acceptance_criteria": { "type": "array", "minItems": 3, "items": { "type": "string" } },
+    "test_commands": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "definition_of_done": { "type": "array", "minItems": 2, "items": { "type": "string" } }
+  },
+  "additionalProperties": true
+}

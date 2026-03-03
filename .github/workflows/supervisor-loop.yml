@@ -1,0 +1,41 @@
+name: supervisor-loop
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+  checks: read
+
+jobs:
+  supervisor:
+    runs-on: ${{ fromJSON(vars.METAOS_RUNS_ON_JSON || '["ubuntu-latest"]') }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Run supervisor sweep
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          SUPERVISOR_QUEUED_STALE_MIN: ${{ vars.SUPERVISOR_QUEUED_STALE_MIN || '20' }}
+          SUPERVISOR_IN_PROGRESS_STALE_MIN: ${{ vars.SUPERVISOR_IN_PROGRESS_STALE_MIN || '35' }}
+          SUPERVISOR_PR_STALE_MIN: ${{ vars.SUPERVISOR_PR_STALE_MIN || '25' }}
+          SUPERVISOR_MAX_RETRIES: ${{ vars.SUPERVISOR_MAX_RETRIES || '2' }}
+          SUPERVISOR_ENGINE_SEQUENCE: ${{ vars.SUPERVISOR_ENGINE_SEQUENCE || 'codex,claude,copilot' }}
+          SUPERVISOR_FALLBACK_ASSIGNEE: ${{ vars.SUPERVISOR_FALLBACK_ASSIGNEE }}
+        run: |
+          python3 scripts/orchestrator/supervisor_loop.py --mode sweep
+
+      - name: Upload supervisor audit log
+        if: always()
+        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
+        with:
+          name: supervisor-log-${{ github.run_id }}
+          path: benchmarks/ops/supervisor_log.jsonl
+          if-no-files-found: warn

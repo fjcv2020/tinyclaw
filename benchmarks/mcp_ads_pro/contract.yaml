@@ -1,0 +1,70 @@
+benchmark:
+  id: "mcp-ads-pro-2rounds"
+  description: "MetaOS vs Composio quality benchmark for a complete dual MCP+Skill project (Google Ads + Meta Ads)."
+  rounds:
+    - "codex"
+    - "claude"
+  contenders:
+    - "metaos_codex"
+    - "composio_codex"
+    - "metaos_claude"
+    - "composio_claude"
+  vertical: "V:agents"
+  risk: "R:low"
+  winner_rule: "highest quality score among valid contenders"
+  tie_breaker: "earliest completed_at_utc"
+
+scope:
+  allowed:
+    - "skills/**"
+    - "scripts/**"
+    - "docs/**"
+    - "benchmarks/mcp_ads_pro/**"
+  forbidden:
+    - "policies/path_locks.yml"
+    - "policies/merge_rules.yml"
+    - ".github/workflows/**"
+
+hard_gates:
+  require_verify_pass: true
+  require_pr_url: true
+  require_google_ads_ok: true
+  require_meta_ads_ok: true
+
+submission:
+  required_top_level:
+    - "contender_id"
+    - "stack"
+    - "runner"
+    - "completed_at_utc"
+    - "pr_url"
+    - "verify_pass"
+    - "google_ads_ok"
+    - "meta_ads_ok"
+    - "checks"
+  required_checks:
+    - "mcp_google_connector"
+    - "mcp_meta_connector"
+    - "unified_skill"
+    - "query_yesterday_cost"
+    - "query_campaign_breakdown"
+    - "query_date_range"
+    - "error_handling_invalid_token"
+    - "tests_added"
+    - "mcp_readme"
+    - "quality_no_hardcoded_secrets"
+
+rubric:
+  total_points: 100
+  weights:
+    mcp_google_connector: 10
+    mcp_meta_connector: 10
+    unified_skill: 10
+    query_yesterday_cost: 10
+    query_campaign_breakdown: 8
+    query_date_range: 8
+    error_handling_invalid_token: 8
+    tests_added: 12
+    mcp_readme: 8
+    quality_no_hardcoded_secrets: 16
+

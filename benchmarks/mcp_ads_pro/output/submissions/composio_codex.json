@@ -1,0 +1,23 @@
+{
+  "contender_id": "composio_codex",
+  "stack": "composio",
+  "runner": "codex",
+  "completed_at_utc": "2026-03-02T21:50:00Z",
+  "pr_url": "https://github.com/fjcv2020/MetaOS/pull/35",
+  "verify_pass": true,
+  "google_ads_ok": true,
+  "meta_ads_ok": true,
+  "checks": {
+    "mcp_google_connector": true,
+    "mcp_meta_connector": true,
+    "unified_skill": true,
+    "query_yesterday_cost": true,
+    "query_campaign_breakdown": true,
+    "query_date_range": true,
+    "error_handling_invalid_token": true,
+    "tests_added": true,
+    "mcp_readme": true,
+    "quality_no_hardcoded_secrets": true
+  },
+  "notes": "Implemented MCP connectors + unified skill flow with explicit invalid-token handling and verify gate evidence."
+}

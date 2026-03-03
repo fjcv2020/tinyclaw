@@ -1,0 +1,11 @@
+{
+  "budget_monthly_eur": 50,
+  "risk_high_manual": true,
+  "autonomy_mode": "guardrails",
+  "pilot_target_hours": 72,
+  "max_retries": 3,
+  "max_stalled_rescues": 3,
+  "planner_interval_sec": 7200,
+  "supervisor_interval_sec": 600,
+  "stale_recovery_sec": 300
+}

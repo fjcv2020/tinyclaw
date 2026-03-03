@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://metaclawos.local/schemas/queue_job_v2.json",
+  "title": "QueueJobV2",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "job_id",
+    "issue_number",
+    "vertical",
+    "risk",
+    "execution_lane",
+    "idempotency_key",
+    "attempt",
+    "policy_hash",
+    "verify_profile",
+    "status",
+    "created_at"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "2.0" },
+    "job_id": { "type": "string" },
+    "issue_number": { "type": "integer", "minimum": 1 },
+    "vertical": { "type": "string" },
+    "risk": { "type": "string" },
+    "execution_lane": { "type": "string", "enum": ["metaos", "tinyclaw", "dual", "canary"] },
+    "idempotency_key": { "type": "string", "minLength": 8 },
+    "attempt": { "type": "integer", "minimum": 0 },
+    "policy_hash": { "type": "string", "minLength": 8 },
+    "verify_profile": { "type": "string", "enum": ["fast", "standard", "strict"] },
+    "status": {
+      "type": "string",
+      "enum": ["planned", "enqueued", "claimed", "running", "verified", "reviewed", "merged", "dead"]
+    },
+    "claimed_by_control_plane": { "type": ["string", "null"] },
+    "created_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": true
+}

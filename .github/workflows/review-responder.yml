@@ -1,0 +1,28 @@
+name: review-responder
+
+on:
+  pull_request_review:
+    types: [submitted]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  review-responder:
+    if: github.event.review.state == 'changes_requested'
+    runs-on: ${{ fromJSON(vars.METAOS_RUNS_ON_JSON || '["ubuntu-latest"]') }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Run review responder
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+          REVIEW_RESPONDER_MAX_ROUNDS: ${{ vars.REVIEW_RESPONDER_MAX_ROUNDS }}
+        run: |
+          python3 scripts/orchestrator/review_responder.py

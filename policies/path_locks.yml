@@ -1,0 +1,29 @@
+# policies/path_locks.yml
+
+protected_paths:
+  - .github/workflows/**
+  - scripts/verify.sh
+  - policies/merge_rules.yml
+  - policies/path_locks.yml
+
+worker_scopes:
+  V:front:
+    allowed:
+      - src/frontend/**
+      - docs/frontend/**
+  V:backend:
+    allowed:
+      - src/backend/**
+      - docs/backend/**
+  V:infra:
+    allowed:
+      - infra/**
+      - .github/workflows/**
+  V:agents:
+    allowed:
+      - scripts/**
+      - policies/**
+  V:docs:
+    allowed:
+      - docs/**
+      - README.md

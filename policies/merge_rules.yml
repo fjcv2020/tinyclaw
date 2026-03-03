@@ -1,0 +1,26 @@
+# policies/merge_rules.yml
+
+risk_levels:
+  R:low:
+    require_verify_pass: true
+    require_reviewer_exec_pass: true
+    require_agent_review: true
+    require_human_approval: false
+    min_approvals: 0
+    allow_auto_merge: true
+
+  R:med:
+    require_verify_pass: true
+    require_reviewer_exec_pass: true
+    require_agent_review: true
+    require_human_approval: true
+    min_approvals: 1
+    allow_auto_merge: false
+
+  R:high:
+    require_verify_pass: true
+    require_reviewer_exec_pass: true
+    require_agent_review: true
+    require_human_approval: true
+    min_approvals: 2
+    allow_auto_merge: false

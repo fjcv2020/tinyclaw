@@ -1,0 +1,4 @@
+slos:
+  first_pass_verify_min: 0.70
+  blocked_rate_max: 0.10
+  cycle_time_p95_sec_max: 3600

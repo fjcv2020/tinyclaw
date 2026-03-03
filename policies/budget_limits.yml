@@ -1,0 +1,56 @@
+# policies/budget_limits.yml
+# Limits API spend for agents and PRs in the MetaOS organization
+
+globals:
+  # Hard stop for all worker/reviewer activity globally across the organization
+  monthly_budget_hard_cap_usd: 50.00
+  notification_thresholds: [50, 80, 100] # Notify Slack/Discord at 50%, 80%, 100% of budget
+
+worker_limits:
+  # The maximum amount of USD one issue can consume before failing automatically
+  per_issue_max_cost_usd:
+    V:front: 2.00
+    V:backend: 3.00
+    V:infra: 4.00
+    V:agents: 5.00
+    V:docs: 0.50
+
+  # Max attempts for make verify before marking the issue S:blocked
+  max_verify_attempts_per_run: 3
+  # Max wall clock execution time per worker run before moving issue to S:stalled
+  max_wall_time_seconds: 1800
+  # Max jobs per worker invocation (used by scheduled queue workers)
+  max_jobs_per_worker_invocation: 1
+
+  # Worker cost priorities directly mapping to user's subscriptions
+  routing:
+    V:front: 
+      agent: claude_code_cli
+      model: claude-sonnet-4-6 # Claude 4.6 Sonnet excels at React/Frontend reasoning
+      fallback_agent: github_copilot_agent
+      fallback_model: claude-sonnet-4-6 # Uses Copilot's quota if Claude CLI hits hourly limits
+    V:backend: 
+      agent: codex_cli
+      model: gpt-5.3-codex   # Codex model available in ChatGPT plan + Codex CLI
+      fallback_agent: github_copilot_agent
+      fallback_model: gpt-5.3-codex
+    V:infra: 
+      agent: codex_cli
+      model: gpt-5.3-codex
+      fallback_agent: github_copilot_agent
+      fallback_model: gpt-5.3-codex
+    V:agents: 
+      agent: claude_code_cli
+      model: claude-sonnet-4-6 # Claude 4.6 Sonnet is better at agentic reasoning
+      fallback_agent: github_copilot_agent
+      fallback_model: claude-sonnet-4-6
+    V:docs: 
+      agent: github_copilot_agent
+      model: default
+      fallback_agent: github_copilot_agent
+      fallback_model: default
+    fallback: anthropic_api      # PAYG - Only used if others fail
+
+reviewer_limits:
+  # Reviews are cheap as they don't do full repo reads, just diff + task card
+  max_review_cost_usd_per_pr: 0.20

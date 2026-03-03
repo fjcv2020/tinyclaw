@@ -310,7 +310,11 @@ def main() -> int:
     # 4. Create branch
     slug = re.sub(r"[^a-z0-9]+", "-", issue["title"].lower())[:50].strip("-")
     branch = f"feat/{issue_number}-{slug}"
-    run(["git", "checkout", "-b", branch])
+    exists = run(["git", "rev-parse", "--verify", branch], check=False, capture=True)
+    if exists.returncode == 0:
+        run(["git", "checkout", branch])
+    else:
+        run(["git", "checkout", "-b", branch])
     print(f"[dispatch] Branch: {branch}")
 
     # 5. Mark in-progress through state machine

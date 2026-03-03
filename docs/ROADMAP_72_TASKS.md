@@ -10,9 +10,9 @@ Goal: run autonomous operation for 72h with strict guardrails.
 - `TODO`: not implemented yet.
 
 ## Fase 0 — Bootstrap y fork (T01-T12)
-1. T01 `TODO` Create GitHub fork (remote origin still pending).
+1. T01 `DONE` Fork created at `fjcv2020/tinyclaw`.
 2. T02 `DONE` Create local project at `/Users/trabajo/Desktop/MetaClawOS`.
-3. T03 `PARTIAL` Configure remotes (`upstream` configured, `origin` pending fork URL).
+3. T03 `DONE` Configure remotes (`origin` fork + `upstream` TinyClaw).
 4. T04 `DONE` Create branch `codex/metaclaw-bootstrap`.
 5. T05 `DONE` Import `metaos_orchestrator/` and orchestrator scripts.
 6. T06 `DONE` Copy baseline policies from MetaOS.

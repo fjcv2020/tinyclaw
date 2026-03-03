@@ -328,8 +328,10 @@ def main() -> int:
         return 1
 
     # 6. Build prompt and invoke worker
+    metaos_dir = Path(".metaos")
+    metaos_dir.mkdir(parents=True, exist_ok=True)
     prompt = build_worker_prompt(issue, Path(skill_file))
-    prompt_file = Path(".metaos") / f"prompt_{issue_number}.txt"
+    prompt_file = metaos_dir / f"prompt_{issue_number}.txt"
     prompt_file.write_text(prompt, encoding="utf-8")
 
     print(f"[dispatch] Invoking {agent}...")
@@ -337,8 +339,8 @@ def main() -> int:
     # prompt_file already written above
     cwd = str(Path.cwd()).replace("\\", "/")
     pf = str(prompt_file).replace("\\", "/")
-    codex_out = str(Path(".metaos") / f"codex_out_{issue_number}.txt").replace("\\", "/")
-    codex_home_path = Path(".metaos") / f"codex_home_{issue_number}"
+    codex_out = str(metaos_dir / f"codex_out_{issue_number}.txt").replace("\\", "/")
+    codex_home_path = metaos_dir / f"codex_home_{issue_number}"
     codex_home_path.mkdir(parents=True, exist_ok=True)
     prepare_isolated_codex_home(codex_home_path)
     codex_home = str(codex_home_path.resolve()).replace("\\", "/")
